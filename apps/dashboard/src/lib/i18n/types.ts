@@ -564,6 +564,7 @@ export interface Translations {
     fr: string;
     de: string;
     es: string;
+    ca: string;
   };
   languages: {
     ca: string;
