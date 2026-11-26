@@ -165,7 +165,7 @@ See [`docker-compose.prod.yml`](docker-compose.prod.yml) and [DOCKER.md → Mode
 
 ### 4. Docker Compose (development only)
 
-MySQL, Redis and RustFS (S3-compatible storage) as separate containers plus the image built from source. Default credentials, ports bound to `127.0.0.1` — **not for production**.
+MariaDB, Valkey (Redis-compatible) and RustFS (S3-compatible storage) as separate containers plus the image built from source. Default credentials, ports bound to `127.0.0.1` — **not for production**.
 
 ```bash
 git clone https://github.com/Synapsr/Hovod.git && cd Hovod
@@ -438,8 +438,8 @@ git clone https://github.com/Synapsr/Hovod.git && cd Hovod
 npm install
 cp .env.example .env
 
-# Infrastructure only (MySQL, Redis, RustFS)
-docker compose up -d mysql redis rustfs rustfs-init mailpit
+# Infrastructure only (MariaDB, Valkey, RustFS)
+docker compose up -d mariadb valkey rustfs rustfs-init mailpit
 
 npm run build -w @hovod/db        # shared package first — api and worker depend on it
 npm run dev -w @hovod/api         # API on :3000

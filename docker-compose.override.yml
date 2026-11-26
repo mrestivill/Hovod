@@ -3,8 +3,8 @@
 # Everything is interpolated from .env with defaults — change
 # MYSQL_ROOT_PASSWORD or S3_ENDPOINT in .env and both services follow.
 x-hovod-dev-env: &hovod-dev-env
-  DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD:-root}@mysql:3306/hovod
-  REDIS_URL: redis://redis:6379
+  DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD:-root}@mariadb:3306/hovod
+  REDIS_URL: redis://valkey:6379
   S3_ENDPOINT: ${S3_ENDPOINT:-http://rustfs:9000}
 
 services:

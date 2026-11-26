@@ -15,6 +15,7 @@ cp .env.example .env
 | `NODE_ENV` | `development` | `development`, `test`, or `production` |
 | `PORT` | `3000` | API server port |
 | `CORS_ORIGIN` | `*` | Allowed origins. `*` for all, or comma-separated list |
+| `TRUST_PROXY` | unset | Reverse proxies in front of the API, so the visitor's address (from `X-Forwarded-For`) is used for every per-IP rate limit. A hop count — `1` behind Traefik / nginx / Caddy, `2` behind Cloudflare → Traefik — or a comma-separated list of proxy IPs / CIDR ranges. Leave unset when the API is reached directly. See [Behind a reverse proxy](#behind-a-reverse-proxy) |
 | `EMBED_FRAME_ANCESTORS` | `*` | CSP `frame-ancestors` for `/embed` and `/watch`. `*` lets any site iframe the player; set `EMBED_FRAME_ANCESTORS="'self' https://members.example.com"` in `.env` to restrict embedding to your own pages. The outer double quotes preserve the CSP keyword's single quotes |
 | `APP_URL` | `http://localhost:3000` | Public base URL of the deployment — embed player URLs, invitation / password-reset links, Stripe return URLs. Falls back to `DASHBOARD_URL` (deprecated alias) when unset |
 | `JWT_SECRET` | — | **Required.** Signs access tokens (`openssl rand -hex 32`) |
@@ -224,3 +225,52 @@ The Worker validates its environment the same way (Zod schema in `apps/worker/sr
 Cloud variables are validated **as a group**: with `HOVOD_CLOUD=true`, missing any of `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_BUSINESS` or `EMAIL_FROM`, or having no email provider (`SMTP_HOST` / `RESEND_API_KEY`), aborts the boot rather than failing at the first signup. In either mode a provider without `EMAIL_FROM`, `SMTP_USER` without `SMTP_PASSWORD`, or both providers without `EMAIL_PROVIDER` is refused.
 
 `node scripts/check-env-docs.mjs` cross-checks both schemas against this page, `DOCKER.md`, the README and `.env.example`, and fails when a variable is documented nowhere.
+
+## Behind a reverse proxy
+
+Every rate limit (anonymous API, analytics ingestion, login attempts) counts **per client IP**. Behind a proxy, the API sees the proxy's address for every request: without `TRUST_PROXY` all visitors share one budget, and a handful of failed logins locks everybody out.
+
+Set `TRUST_PROXY` to the number of proxies between the visitor and the API. Each proxy must append the address it received the connection from to `X-Forwarded-For` (Traefik, nginx with `proxy_add_x_forwarded_for`, Caddy and Cloudflare all do).
+
+| Deployment | `TRUST_PROXY` |
+|------------|---------------|
+| API reached directly | unset |
+| Traefik / nginx / Caddy → API | `1` |
+| Cloudflare (proxied) → Traefik → API | `2` |
+
+Never trust more hops than you really have: an extra hop lets a client choose its own rate-limit bucket by sending a forged `X-Forwarded-For`. `TRUST_PROXY=true` is refused for that reason.
+
+**Traefik behind Cloudflare.** Traefik keeps an incoming `X-Forwarded-For` only from addresses listed in the entry point's `forwardedHeaders.trustedIPs`; from anyone else it replaces the header with the caller's real address. List Cloudflare's ranges ([IPv4](https://www.cloudflare.com/ips-v4), [IPv6](https://www.cloudflare.com/ips-v6) — they change occasionally):
+
+```yaml
+# traefik static configuration
+entryPoints:
+  websecure:
+    address: ":443"
+    forwardedHeaders:
+      trustedIPs:
+        - "173.245.48.0/20"
+        - "103.21.244.0/22"
+        - "103.22.200.0/22"
+        - "103.31.4.0/22"
+        - "141.101.64.0/18"
+        - "108.162.192.0/18"
+        - "190.93.240.0/20"
+        - "188.114.96.0/20"
+        - "197.234.240.0/22"
+        - "198.41.128.0/17"
+        - "162.158.0.0/15"
+        - "104.16.0.0/13"
+        - "104.24.0.0/14"
+        - "172.64.0.0/13"
+        - "131.0.72.0/22"
+        - "2400:cb00::/32"
+        - "2606:4700::/32"
+        - "2803:f800::/32"
+        - "2405:b500::/32"
+        - "2405:8100::/32"
+        - "2a06:98c0::/29"
+        - "2c0f:f248::/32"
+```
+
+With that, a request that bypasses Cloudflare and hits Traefik directly still resolves to the caller's real address, so `TRUST_PROXY=2` cannot be abused from outside. With Cloudflare proxied, issue the Let's Encrypt certificate with the **DNS-01** challenge (Traefik's `cloudflare` provider and an API token limited to *Zone → DNS → Edit*): TLS-ALPN-01 cannot pass through Cloudflare's proxy.

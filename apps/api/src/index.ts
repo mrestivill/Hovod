@@ -29,6 +29,9 @@ import { startReconcileScheduler, type ReconcileScheduler } from './services/bil
 
 const app = Fastify({
   logger: true,
+  // Behind Traefik / nginx / Cloudflare, request.ip must be the visitor's address —
+  // every per-IP rate limit keys on it (TRUST_PROXY, see trust-proxy.ts).
+  trustProxy: env.TRUST_PROXY,
   bodyLimit: 1_048_576, // 1 MB max JSON body
 });
 

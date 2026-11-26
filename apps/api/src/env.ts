@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { createHmac } from 'node:crypto';
+import { parseTrustProxy } from './trust-proxy.js';
 import { z } from 'zod';
 
 const bool = (defaultValue: 'true' | 'false') =>
@@ -37,6 +38,19 @@ const envSchema = z.object({
   /** @deprecated alias of APP_URL, honoured when APP_URL is unset. */
   DASHBOARD_URL: z.string().url().optional(),
   CORS_ORIGIN: z.string().default('*'),
+  /**
+   * Reverse proxies in front of the API whose X-Forwarded-For is trusted: a hop
+   * count (1 = Traefik/nginx/Caddy, 2 = Cloudflare → Traefik) or proxy IPs/CIDRs.
+   * Unset = the API is reached directly. See trust-proxy.ts.
+   */
+  TRUST_PROXY: z.string().optional().transform((value, ctx) => {
+    try {
+      return parseTrustProxy(value);
+    } catch (err) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: (err as Error).message });
+      return z.NEVER;
+    }
+  }),
   /** CSP `frame-ancestors` for the embeddable pages (`/embed`, `/watch`). */
   EMBED_FRAME_ANCESTORS: z.string().default('*'),
   S3_PUBLIC_ENDPOINT: z.string().url().optional(),

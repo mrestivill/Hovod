@@ -307,7 +307,7 @@ docker compose -f docker-compose.prod.yml up -d --scale worker=3
 
 **Best for**: hacking on Hovod. **Not for production**: default credentials, single-node RustFS, no TLS.
 
-[`docker-compose.yml`](docker-compose.yml) runs MySQL 8.4, Redis and RustFS (S3-compatible) as separate containers (ports bound to `127.0.0.1`) plus the Hovod image built from source, split into an `api` and a `worker` container with `HOVOD_ROLE`. [`docker-compose.override.yml`](docker-compose.override.yml) is merged automatically and points the two services at the compose containers; credentials are interpolated from `.env` (`MYSQL_ROOT_PASSWORD`, `S3_ENDPOINT`, and `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY`, which are also RustFS's root credentials) with working defaults. `rustfs-init` creates the bucket and grants anonymous read on `playback/` and `settings/` only.
+[`docker-compose.yml`](docker-compose.yml) runs MariaDB 11.4, Valkey (Redis-compatible) and RustFS (S3-compatible) as separate containers (ports bound to `127.0.0.1`) plus the Hovod image built from source, split into an `api` and a `worker` container with `HOVOD_ROLE`. [`docker-compose.override.yml`](docker-compose.override.yml) is merged automatically and points the two services at the compose containers; credentials are interpolated from `.env` (`MYSQL_ROOT_PASSWORD`, `S3_ENDPOINT`, and `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY`, which are also RustFS's root credentials) with working defaults. `rustfs-init` creates the bucket and grants anonymous read on `playback/` and `settings/` only.
 
 ```bash
 git clone https://github.com/Synapsr/Hovod.git && cd Hovod
@@ -319,8 +319,8 @@ docker compose up -d --build
 |---------|-----------|---------|
 | `api` | **3002** | API + dashboard → http://localhost:3002 |
 | `worker` | — | Transcoding worker |
-| `mysql` | 127.0.0.1:3306 | Database |
-| `redis` | 127.0.0.1:6379 | Job queue |
+| `mariadb` | 127.0.0.1:3306 | Database (`DATABASE_URL=mysql://…`) |
+| `valkey` | 127.0.0.1:6379 | Job queue (Redis protocol, `REDIS_URL=redis://…`) |
 | `rustfs` | 127.0.0.1:9000 / 9001 | S3 storage / web console (`/rustfs/console/`) |
 | `mailpit` | 127.0.0.1:8025 / 1025 | Email catcher: web UI / SMTP. The dev API sends every email here (override `EMAIL_PROVIDER` / `SMTP_*` in `.env` to send for real) |
 
@@ -329,7 +329,7 @@ Override the host ports in `.env`: `API_PORT`, `MYSQL_PORT`, `REDIS_PORT`, `RUST
 To work on the code with hot reload, start only the infrastructure and run the apps with `npm run dev` (see [CONTRIBUTING.md](CONTRIBUTING.md)):
 
 ```bash
-docker compose up -d mysql redis rustfs rustfs-init mailpit
+docker compose up -d mariadb valkey rustfs rustfs-init mailpit
 ```
 
 ---
@@ -364,6 +364,7 @@ docker compose up -d mysql redis rustfs rustfs-init mailpit
 | `S3_FORCE_PATH_STYLE` | `true` | Path-style S3 URLs (set `false` for AWS S3) |
 | `S3_PUBLIC_ENDPOINT` | same as `S3_ENDPOINT` | Public S3 endpoint used for browser uploads (pre-signed URLs) |
 | `CORS_ORIGIN` | `*` | Allowed CORS origins (comma-separated) |
+| `TRUST_PROXY` | unset | Proxies in front of the API: `1` behind Traefik / nginx / Caddy, `2` behind Cloudflare → Traefik, or proxy IPs / CIDRs. Required behind any proxy, otherwise all visitors share one rate-limit bucket — see [configuration](docs/configuration.md#behind-a-reverse-proxy) |
 | `APP_URL` | `http://localhost:3000` | Public base URL of the deployment — embed/share links, invitation and password-reset emails, billing return URLs. Set it to the URL your users actually type. `DASHBOARD_URL` is kept as a deprecated alias |
 | `API_KEY_SECRET` | = `JWT_SECRET` | Separate pepper for API-key hashes, so `JWT_SECRET` can be rotated without invalidating every issued key. Changing this value invalidates all existing keys |
 | `S3_PUBLIC_ACL` | `true` | API and Worker set `ACL: public-read` on the objects of public assets. Set `false` for Cloudflare R2 or any bucket with ACLs disabled, and grant public read on the `playback/` prefix at the bucket level instead (never on `private/`) |
@@ -450,7 +451,7 @@ The volume is initialised owned by `hovod`; at every boot the hook fixes ownersh
 | Volume | Used by | Content |
 |--------|---------|---------|
 | `uploads` | API + worker | Direct-upload buffer (shared) |
-| `mysql-data`, `redis-data`, `rustfs-data` | dev stack | Infrastructure data |
+| `mariadb-data`, `valkey-data`, `rustfs-data` | dev stack | Infrastructure data |
 
 ---
 

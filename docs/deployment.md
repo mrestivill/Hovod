@@ -125,7 +125,7 @@ docker compose -f docker-compose.prod.yml up -d --scale worker=3
 
 ## Docker Compose (development only)
 
-`docker-compose.yml` runs MySQL 8.4, Redis and RustFS (S3-compatible) as separate containers (ports bound to `127.0.0.1`) plus the image built from source as an `api` and a `worker` container. Default credentials, no TLS: **do not use it in production**.
+`docker-compose.yml` runs MariaDB 11.4, Valkey (Redis-compatible) and RustFS (S3-compatible) as separate containers (ports bound to `127.0.0.1`) plus the image built from source as an `api` and a `worker` container. Default credentials, no TLS: **do not use it in production**.
 
 ```bash
 git clone https://github.com/Synapsr/Hovod.git
@@ -140,8 +140,8 @@ Open http://localhost:3002 (API + dashboard). RustFS console: http://localhost:9
 |---------|-----------|-------------|
 | api | **3002** | API + dashboard |
 | worker | — | Transcoding worker |
-| mysql | 127.0.0.1:3306 | Database |
-| redis | 127.0.0.1:6379 | Job queue |
+| mariadb | 127.0.0.1:3306 | Database |
+| valkey | 127.0.0.1:6379 | Job queue (Redis protocol) |
 | rustfs | 127.0.0.1:9000 / 9001 | S3 storage / admin console |
 | mailpit | 127.0.0.1:8025 / 1025 | Email catcher: web UI / SMTP |
 
@@ -159,7 +159,7 @@ Run the infrastructure with Compose and the apps with hot reload:
 
 - **Node.js** >= 20
 - **FFmpeg** (required by the worker)
-- Docker (for MySQL, Redis and RustFS) — or your own instances
+- Docker (for MariaDB, Valkey and RustFS) — or your own instances
 
 ### Setup
 
@@ -168,7 +168,7 @@ git clone https://github.com/Synapsr/Hovod.git
 cd Hovod
 npm install
 cp .env.example .env
-docker compose up -d mysql redis rustfs rustfs-init mailpit
+docker compose up -d mariadb valkey rustfs rustfs-init mailpit
 ```
 
 Point `.env` at the exposed ports:
@@ -202,7 +202,7 @@ npm run dev -w @hovod/dashboard # Dashboard on :3001 (Vite)
 - Mount `/data` on a named volume or a bind mount and **back it up** (`hovod-backup` + copy off-host; bucket versioning/replication for S3)
 - `--restart unless-stopped` and `--stop-timeout 60` (or `restart:` / `stop_grace_period:` in Compose)
 - Pin an image version (`synapsr/hovod:1`), read the [CHANGELOG](../CHANGELOG.md) before upgrading
-- Put a reverse proxy (nginx, Caddy, Traefik) in front for TLS; raise its body size limit for direct uploads; set `APP_URL` to the public URL
+- Put a reverse proxy (nginx, Caddy, Traefik) in front for TLS; raise its body size limit for direct uploads; set `APP_URL` to the public URL and `TRUST_PROXY` to the number of proxies in front of the API (`1`, or `2` behind Cloudflare) — see [Behind a reverse proxy](configuration.md#behind-a-reverse-proxy)
 - Use pre-signed uploads or shared storage for `UPLOAD_DIR` in split deployments
 - Consider `REGISTRATION_ENABLED=false` or `REGISTRATION_ALLOWED_DOMAINS` once your accounts exist
 - Restrict `CORS_ORIGIN` to your real origins — `*` logs a warning at boot in production

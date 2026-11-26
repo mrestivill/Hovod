@@ -1,5 +1,5 @@
 # ── Hovod development stack ─────────────────────────────────────────────────
-# DEVELOPMENT ONLY. Runs the infrastructure (MySQL, Redis, RustFS, Mailpit) as separate
+# DEVELOPMENT ONLY. Runs the infrastructure (MariaDB, Valkey, RustFS, Mailpit) as separate
 # containers plus the Hovod image split into an API and a worker container
 # (HOVOD_ROLE). Infrastructure ports are bound to 127.0.0.1 only.
 #
@@ -11,30 +11,34 @@
 # For production use the single all-in-one image (see DOCKER.md) or
 # docker-compose.prod.yml.
 services:
-  mysql:
-    image: mysql:8.4
+  # MariaDB 11.4 LTS — the same engine family the all-in-one image embeds. The
+  # API still connects with a mysql:// DATABASE_URL (MySQL wire protocol).
+  mariadb:
+    image: mariadb:11.4.13
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
-      MYSQL_DATABASE: hovod
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MARIADB_DATABASE: hovod
     ports:
       - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
     volumes:
-      - mysql-data:/var/lib/mysql
+      - mariadb-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
       retries: 20
 
-  redis:
-    image: redis:7-alpine
-    command: redis-server --bind 0.0.0.0 --loglevel warning --save 60 1
+  # Job queue (BullMQ) and caches. Valkey is the open-source, Redis-compatible
+  # fork: the API and worker still connect with a redis:// REDIS_URL.
+  valkey:
+    image: valkey/valkey:8.1.12-alpine
+    command: valkey-server --bind 0.0.0.0 --loglevel warning --save 60 1
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
-      - redis-data:/data
+      - valkey-data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "valkey-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -109,9 +113,9 @@ services:
     environment:
       HOVOD_ROLE: api
     depends_on:
-      mysql:
+      mariadb:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_healthy
       rustfs-init:
         condition: service_completed_successfully
@@ -131,9 +135,9 @@ services:
     environment:
       HOVOD_ROLE: worker
     depends_on:
-      mysql:
+      mariadb:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_healthy
       rustfs-init:
         condition: service_completed_successfully
@@ -143,7 +147,7 @@ services:
     restart: unless-stopped
 
 volumes:
-  mysql-data:
-  redis-data:
+  mariadb-data:
+  valkey-data:
   rustfs-data:
   uploads:
