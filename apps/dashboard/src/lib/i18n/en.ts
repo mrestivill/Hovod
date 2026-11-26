@@ -567,8 +567,10 @@ export const en: Translations = {
     fr: '\u{1F1EB}\u{1F1F7} FR',
     de: '\u{1F1E9}\u{1F1EA} DE',
     es: '\u{1F1EA}\u{1F1F8} ES',
+    ca: '\u{1F1E6}\u{1F1E9} CA',
   },
   languages: {
+    ca: 'Catalan',
     en: 'English',
     es: 'Spanish',
     fr: 'French',

@@ -1,4 +1,4 @@
-export type Locale = 'en' | 'fr' | 'de' | 'es';
+export type Locale = 'en' | 'fr' | 'de' | 'es' | 'ca';
 
 export interface Translations {
   common: {
@@ -566,6 +566,7 @@ export interface Translations {
     es: string;
   };
   languages: {
+    ca: string;
     en: string;
     es: string;
     fr: string;

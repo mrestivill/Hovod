@@ -4,10 +4,11 @@ import { en } from './en.js';
 import { fr } from './fr.js';
 import { de } from './de.js';
 import { es } from './es.js';
+import { ca } from './ca.js';
 
 const STORAGE_KEY = 'hovod-locale';
 
-const locales: Record<Locale, Translations> = { en, fr, de, es };
+const locales: Record<Locale, Translations> = { en, fr, de, es, ca };
 
 function readStoredLocale(): Locale | null {
   // localStorage throws in sandboxed (opaque-origin) iframes — the embed must not crash there
@@ -65,4 +66,4 @@ export function useT() {
   return useContext(I18nContext);
 }
 
-export const LOCALES: Locale[] = ['en', 'fr', 'de', 'es'];
+export const LOCALES: Locale[] = ['en', 'fr', 'de', 'es', 'ca'];
