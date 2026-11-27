@@ -247,6 +247,13 @@ export interface Translations {
     failedUpdateName: string;
     failedCheckout: string;
     failedPortal: string;
+    email: string;
+    emailDesc: string;
+    emailNotConfigured: string;
+    sendTestEmail: string;
+    sendingTestEmail: string;
+    testEmailSent: string;
+    failedTestEmail: string;
   };
   apiKeys: {
     title: string;

@@ -247,6 +247,13 @@ export const es: Translations = {
     failedUpdateName: 'Error al actualizar el nombre',
     failedCheckout: 'Error al iniciar el pago',
     failedPortal: 'Error al abrir el portal de facturación',
+    email: 'Correo electrónico',
+    emailDesc: 'Envía un mensaje de prueba a {email} para comprobar la configuración SMTP / Resend.',
+    emailNotConfigured: 'El correo no está configurado en este servidor. Define SMTP_HOST (o RESEND_API_KEY) y EMAIL_FROM y reinicia la API.',
+    sendTestEmail: 'Enviar correo de prueba',
+    sendingTestEmail: 'Enviando…',
+    testEmailSent: 'Correo de prueba enviado a {email}. Revisa tu bandeja de entrada (y la carpeta de spam).',
+    failedTestEmail: 'No se pudo enviar el correo de prueba',
   },
   apiKeys: {
     title: 'Claves API',

@@ -800,6 +800,7 @@ Branding and AI defaults, per organization.
 | `/v1/settings` | `PATCH` | member | `{ primaryColor?, theme?, aiAutoTranscribe?, aiAutoChapter? }` — `primaryColor` must match `#rrggbb`, `theme` is `light` or `dark` |
 | `/v1/settings/logo` | `PUT` | member | Raw image body (PNG, JPEG, SVG or WebP, ≤ 5 MB) → `{ logoUrl }` |
 | `/v1/settings/logo` | `DELETE` | member | → `{ deleted: true \| false }` |
+| `/v1/settings/test-email` | `POST` | owner/admin session (no API key) | Self-host only. Sends a test message to the caller's own address through the configured provider → `{ sent, to, provider, id }`. `409 email_not_configured` without a provider, `502 email_send_failed` (with the provider's reason) when the send fails. 5 per minute per user |
 
 ---
 

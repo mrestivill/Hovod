@@ -247,6 +247,13 @@ export const de: Translations = {
     failedUpdateName: 'Name konnte nicht aktualisiert werden',
     failedCheckout: 'Checkout konnte nicht gestartet werden',
     failedPortal: 'Abrechnungsportal konnte nicht geöffnet werden',
+    email: 'E-Mail',
+    emailDesc: 'Senden Sie eine Testnachricht an {email}, um die SMTP-/Resend-Konfiguration zu prüfen.',
+    emailNotConfigured: 'E-Mail ist auf diesem Server nicht konfiguriert. Setzen Sie SMTP_HOST (oder RESEND_API_KEY) und EMAIL_FROM und starten Sie die API neu.',
+    sendTestEmail: 'Test-E-Mail senden',
+    sendingTestEmail: 'Wird gesendet…',
+    testEmailSent: 'Test-E-Mail an {email} gesendet. Prüfen Sie Ihren Posteingang (und den Spam-Ordner).',
+    failedTestEmail: 'Test-E-Mail konnte nicht gesendet werden',
   },
   apiKeys: {
     title: 'API-Schlüssel',

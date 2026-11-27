@@ -247,6 +247,13 @@ export const ca: Translations = {
     failedUpdateName: 'Error en actualitzar el nom',
     failedCheckout: 'Error en iniciar el pagament',
     failedPortal: 'Error en obrir el portal de facturació',
+    email: 'Correu electrònic',
+    emailDesc: 'Envia un missatge de prova a {email} per comprovar la configuració SMTP / Resend.',
+    emailNotConfigured: 'El correu no està configurat en aquest servidor. Defineix SMTP_HOST (o RESEND_API_KEY) i EMAIL_FROM i reinicia l’API.',
+    sendTestEmail: 'Envia un correu de prova',
+    sendingTestEmail: 'Enviant…',
+    testEmailSent: 'Correu de prova enviat a {email}. Revisa la safata d’entrada (i la carpeta de correu brossa).',
+    failedTestEmail: 'No s’ha pogut enviar el correu de prova',
   },
   apiKeys: {
     title: 'Claus d’API',

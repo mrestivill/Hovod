@@ -56,7 +56,7 @@ async function assertMembership(userId: string | undefined, orgId: string) {
 }
 
 /** Ensure the user has the required role. Returns the user's role. */
-async function assertRole(userId: string | undefined, orgId: string, allowedRoles: string[]): Promise<string> {
+export async function assertRole(userId: string | undefined, orgId: string, allowedRoles: string[]): Promise<string> {
   if (!userId) throw new AppError(401, 'Authentication required');
   const [member] = await db.select({ role: orgMembers.role })
     .from(orgMembers)

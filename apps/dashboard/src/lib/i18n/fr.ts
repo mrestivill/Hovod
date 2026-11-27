@@ -247,6 +247,13 @@ export const fr: Translations = {
     failedUpdateName: 'Échec de la mise à jour du nom',
     failedCheckout: 'Échec du lancement du paiement',
     failedPortal: "Échec de l'ouverture du portail de facturation",
+    email: 'E-mail',
+    emailDesc: 'Envoyez un message de test à {email} pour vérifier la configuration SMTP / Resend.',
+    emailNotConfigured: "L'envoi d'e-mails n'est pas configuré sur ce serveur. Définissez SMTP_HOST (ou RESEND_API_KEY) et EMAIL_FROM, puis redémarrez l'API.",
+    sendTestEmail: 'Envoyer un e-mail de test',
+    sendingTestEmail: 'Envoi…',
+    testEmailSent: 'E-mail de test envoyé à {email}. Vérifiez votre boîte de réception (et les spams).',
+    failedTestEmail: "Échec de l'envoi de l'e-mail de test",
   },
   apiKeys: {
     title: 'Clés API',

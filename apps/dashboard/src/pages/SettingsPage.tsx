@@ -14,6 +14,7 @@ import {
 } from '../lib/billing.js';
 import { PLANS } from '../lib/plans.js';
 import { useT } from '../lib/i18n/index.js';
+import { useServerConfig } from '../lib/server-config.js';
 import type { MeData, PlatformSettings } from '../lib/types.js';
 
 /* ─── Types ──────────────────────────────────────────────── */
@@ -332,6 +333,52 @@ function PlatformSettingsSection() {
   );
 }
 
+/* ─── Email (self-host, owner/admin) ─────────────────────── */
+
+function EmailSection({ email }: { email: string }) {
+  const { t } = useT();
+  const { emailEnabled } = useServerConfig();
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
+
+  const testMutation = useMutation({
+    mutationFn: () => api<{ sent: boolean; to: string }>('/v1/settings/test-email', { method: 'POST' }),
+    onMutate: () => setResult(null),
+    onSuccess: (data) => setResult({ ok: true, message: t.settings.testEmailSent.replace('{email}', data.to) }),
+    onError: (err) => setResult({ ok: false, message: err instanceof Error ? err.message : t.settings.failedTestEmail }),
+  });
+
+  return (
+    <section className="p-5 bg-zinc-900/60 border border-zinc-800/60 rounded-xl">
+      <h2 className="text-sm font-semibold text-zinc-300 mb-1">{t.settings.email}</h2>
+      <p className="text-xs text-zinc-600 mb-4">
+        {emailEnabled ? t.settings.emailDesc.replace('{email}', email) : t.settings.emailNotConfigured}
+      </p>
+
+      {result && (
+        <div
+          role="status"
+          className={`mb-4 text-xs rounded-lg px-3 py-2 border ${
+            result.ok
+              ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+              : 'text-red-400 bg-red-500/10 border-red-500/20'
+          }`}
+        >
+          {result.message}
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => testMutation.mutate()}
+        disabled={!emailEnabled || testMutation.isPending}
+        className="h-9 px-4 text-sm font-medium rounded-lg bg-zinc-800/60 text-zinc-300 border border-zinc-700/60 hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {testMutation.isPending ? t.settings.sendingTestEmail : t.settings.sendTestEmail}
+      </button>
+    </section>
+  );
+}
+
 /* ─── Cloud Settings ─────────────────────────────────────── */
 
 function CloudSettings() {
@@ -426,6 +473,11 @@ function CloudSettings() {
 
       {/* Platform Settings */}
       <PlatformSettingsSection />
+
+      {/* Email test — the mail setup is per instance, so self-host admins only */}
+      {me && !cloud && (me.org.role === 'owner' || me.org.role === 'admin') && (
+        <EmailSection email={me.user.email} />
+      )}
 
       {/* Account */}
       {me && (

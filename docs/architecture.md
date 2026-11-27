@@ -7,17 +7,17 @@ Hovod is a monorepo with four packages that work together to provide a complete 
 ```
 ┌──────────────┐         ┌─────────────────────────────────────────────┐
 │              │         │              Docker Compose                 │
-│   Browser /  │  HTTP   │  ┌─────────┐    ┌───────┐    ┌──────────┐  │
-│   Client     ├────────►│  │   API   ├───►│ MySQL │    │  RustFS  │  │
-│              │         │  │ :3000   │    │ :3306 │    │  (S3)    │  │
-└──────────────┘         │  └────┬────┘    └───────┘    │  :9000   │  │
-                         │       │                      └────▲─────┘  │
-┌──────────────┐         │       │ BullMQ                    │        │
-│              │  HTTP   │       ▼                           │        │
-│  Dashboard   ├────────►│  ┌─────────┐    ┌───────┐        │        │
-│  :3001       │         │  │  Redis  │◄───┤Worker ├────────┘        │
-│              │         │  │  :6379  │    │(FFmpeg)│                 │
-└──────────────┘         │  └─────────┘    └────────┘                 │
+│   Browser /  │  HTTP   │  ┌─────────┐    ┌─────────┐  ┌──────────┐   │
+│   Client     ├────────►│  │   API   ├───►│ MariaDB │  │  RustFS  │   │
+│              │         │  │ :3000   │    │ :3306   │  │  (S3)    │   │
+└──────────────┘         │  └────┬────┘    └─────────┘  │  :9000   │   │
+                         │       │                      └────▲─────┘   │
+┌──────────────┐         │       │ BullMQ                    │         │
+│              │  HTTP   │       ▼                           │         │
+│  Dashboard   ├────────►│  ┌─────────┐    ┌────────┐        │         │
+│  :3001       │         │  │  Valkey │◄───┤ Worker ├────────┘         │
+│              │         │  │  :6379  │    │(FFmpeg)│                  │
+└──────────────┘         │  └─────────┘    └────────┘                  │
                          └─────────────────────────────────────────────┘
 ```
 
@@ -32,19 +32,19 @@ The API server is the central entry point. It handles all asset management, gene
 - All routes are defined in a single `src/index.ts`
 - Applies pending SQL migrations from `packages/db/migrations` on startup (see [Database Migrations](#database-migrations))
 - Environment variables validated with Zod at startup
-- Enqueues transcode jobs to BullMQ via Redis
+- Enqueues transcode jobs to BullMQ via Valkey
 
 ### `apps/worker` — Transcode Worker
 
 **Stack:** BullMQ + FFmpeg + TypeScript
 
-The worker consumes jobs from the Redis queue and processes videos using FFmpeg.
+The worker consumes jobs from the Valkey queue and processes videos using FFmpeg.
 
 - Downloads source video from S3 or external URL
 - Runs FFmpeg for each rendition (360p, 720p, 1080p)
 - Generates HLS segments (6s, H.264/AAC) and master playlist
 - Uploads output to S3 under `playback/{assetId}/`
-- Updates asset and job status in MySQL
+- Updates asset and job status in MariaDB
 
 ### `apps/dashboard` — Web Dashboard
 
@@ -66,7 +66,7 @@ Shared database schemas and connection factory used by both the API and the work
 - Exports `createDb()` connection factory
 - Defines the Drizzle table schemas (`assets`, `renditions`, `jobs`, analytics, AI, auth, settings, comments, reactions)
 - Ships the SQL migrations in `migrations/` and the `runMigrations()` runner
-- Column names use `snake_case` in MySQL, `camelCase` in TypeScript
+- Column names use `snake_case` in MariaDB, `camelCase` in TypeScript
 
 ## Database Migrations
 
@@ -123,7 +123,7 @@ Docker images copy `packages/db/migrations` next to `packages/db/dist`.
 
 **Tests.** `npm test -w @hovod/db` runs `packages/db/scripts/test-migrations.mjs`:
 static checks (naming, ordering, parsing, baseline ↔ `schema.ts` coverage) and,
-when Docker is available, a throwaway `mysql:8.4` container exercising fresh
+when Docker is available, a throwaway `mariadb:11.4` container exercising fresh
 install, second no-op boot, legacy repair, failing migration and concurrent boots.
 
 ## Database Schema

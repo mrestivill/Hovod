@@ -3,10 +3,22 @@ import { eq, isNull, type SQL } from 'drizzle-orm';
 import { PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
-import { settings, ID_LENGTH, S3_PATHS, DEFAULT_SETTINGS } from '@hovod/db';
+import { settings, users, ID_LENGTH, ORG_ROLE, S3_PATHS, DEFAULT_SETTINGS } from '@hovod/db';
 import { db } from '../db.js';
-import { env } from '../env.js';
+import { env, isCloud, emailProvider } from '../env.js';
 import { s3Client } from '../s3.js';
+import { AppError, NotFoundError } from '../middleware/error-handler.js';
+import { sendEmail, testEmailTemplate } from '../services/email.js';
+import { assertRole } from './orgs.js';
+
+/** Sends real mail — a tight per-user budget. */
+const TEST_EMAIL_RATE_LIMIT = {
+  rateLimit: {
+    max: 5,
+    timeWindow: '1 minute',
+    keyGenerator: (request: FastifyRequest) => `test-email:${request.userId ?? request.ip}`,
+  },
+};
 
 /* ─── Helpers ────────────────────────────────────────────── */
 
@@ -90,6 +102,34 @@ export async function settingsRoutes(app: FastifyInstance) {
 
     const [updated] = await db.select().from(settings).where(eq(settings.id, row.id)).limit(1);
     return { data: formatRow(updated!) };
+  });
+
+  /* ── POST test email ───────────────────────────────────── */
+  /**
+   * Sends a test message to the caller's own address through the configured
+   * provider, so an operator can check SMTP / Resend settings. Self-host only
+   * (on Cloud the mail setup belongs to the operator, not the org), owner/admin
+   * only, dashboard sessions only — never an arbitrary recipient.
+   */
+  app.post('/v1/settings/test-email', { config: TEST_EMAIL_RATE_LIMIT }, async (request: FastifyRequest) => {
+    if (isCloud) throw new NotFoundError('Not found');
+    if (!request.userId || !request.orgId) {
+      throw new AppError(403, 'Sign in to the dashboard to send a test email');
+    }
+    await assertRole(request.userId, request.orgId, [ORG_ROLE.OWNER, ORG_ROLE.ADMIN]);
+
+    if (!emailProvider) {
+      throw new AppError(409, 'Email is not configured — set SMTP_HOST or RESEND_API_KEY, and EMAIL_FROM', 'email_not_configured');
+    }
+
+    const [user] = await db.select({ email: users.email }).from(users).where(eq(users.id, request.userId)).limit(1);
+    if (!user) throw new NotFoundError('User not found');
+
+    const result = await sendEmail({ to: user.email, ...testEmailTemplate({ provider: emailProvider }) });
+    if (!result.sent) {
+      throw new AppError(502, `The email provider refused the message: ${result.reason ?? 'unknown error'}`, 'email_send_failed');
+    }
+    return { data: { sent: true, to: user.email, provider: emailProvider, id: result.id ?? null } };
   });
 
   /* ── PUT logo upload (binary) ──────────────────────────── */

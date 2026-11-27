@@ -14,7 +14,7 @@ services:
   # MariaDB 11.4 LTS — the same engine family the all-in-one image embeds. The
   # API still connects with a mysql:// DATABASE_URL (MySQL wire protocol).
   mariadb:
-    image: mariadb:11.4.13
+    image: mariadb:11.4
     environment:
       MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
       MARIADB_DATABASE: hovod
@@ -31,7 +31,7 @@ services:
   # Job queue (BullMQ) and caches. Valkey is the open-source, Redis-compatible
   # fork: the API and worker still connect with a redis:// REDIS_URL.
   valkey:
-    image: valkey/valkey:8.1.12-alpine
+    image: valkey/valkey:8.1-alpine
     command: valkey-server --bind 0.0.0.0 --loglevel warning --save 60 1
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"

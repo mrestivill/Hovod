@@ -250,6 +250,13 @@ export const en: Translations = {
     failedUpdateName: 'Failed to update name',
     failedCheckout: 'Failed to start checkout',
     failedPortal: 'Failed to open billing portal',
+    email: 'Email',
+    emailDesc: 'Send a test message to {email} to check the SMTP / Resend configuration.',
+    emailNotConfigured: 'Email is not configured on this server. Set SMTP_HOST (or RESEND_API_KEY) and EMAIL_FROM, then restart the API.',
+    sendTestEmail: 'Send test email',
+    sendingTestEmail: 'Sending…',
+    testEmailSent: 'Test email sent to {email}. Check your inbox (and spam folder).',
+    failedTestEmail: 'Failed to send the test email',
   },
   apiKeys: {
     title: 'API Keys',

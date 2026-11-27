@@ -216,3 +216,16 @@ export function subscriptionCanceledTemplate(opts: { orgName: string }): Templat
     text: `The subscription of ${opts.orgName} is canceled. The workspace is now read-only.\n\nResubscribe: ${appUrl}/settings\n\nOr self-host Hovod — it is open source.`,
   };
 }
+
+export function testEmailTemplate(opts: { provider: string }): Template {
+  const subject = 'Hovod test email';
+  const sentAt = new Date().toISOString();
+  return {
+    subject,
+    html: layout(subject, [
+      'If you are reading this, your Hovod instance can send email.',
+      `Provider: <strong>${escapeHtml(opts.provider)}</strong><br>Sent at: ${escapeHtml(sentAt)} (UTC)`,
+    ], undefined, 'Sent from Settings → Email. No action is needed.'),
+    text: `If you are reading this, your Hovod instance can send email.\n\nProvider: ${opts.provider}\nSent at: ${sentAt} (UTC)`,
+  };
+}
