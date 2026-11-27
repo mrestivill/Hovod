@@ -58,6 +58,8 @@ export const de: Translations = {
     minChars: 'Mind. 8 Zeichen',
     noAccount: 'Noch kein Konto?',
     haveAccount: 'Bereits ein Konto?',
+    registrationClosed: 'Die Registrierung ist geschlossen',
+    registrationClosedDesc: 'Neue Konten werden per Einladung erstellt. Bitten Sie eine Administratorin oder einen Administrator Ihrer Organisation um eine Einladung.',
     orgName: 'Name der Organisation',
     orgNamePlaceholder: 'Acme GmbH',
     signupCloudSubtitle: 'Erstellen Sie Ihr Konto und wählen Sie einen Tarif. Zum Abschluss werden Sie zu unserem Zahlungsanbieter weitergeleitet.',

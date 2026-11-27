@@ -26,7 +26,7 @@ export function SignupPage() {
   const [searchParams] = useSearchParams();
   const target = safeRedirect(searchParams.get('from'));
   const { t } = useT();
-  const { config, cloud, isLoading: configLoading } = useServerConfig();
+  const { config, cloud, registrationEnabled, isLoading: configLoading } = useServerConfig();
 
   const plans = useMemo(() => resolvePlans(config?.plans), [config]);
   const [plan, setPlan] = useState<PlanId>(() => toPlanId(searchParams.get('plan')) ?? DEFAULT_PLAN);
@@ -137,6 +137,20 @@ export function SignupPage() {
       </Link>
     </>
   );
+
+  // REGISTRATION_ENABLED=false: no form at all (the API answers 403 anyway).
+  if (!registrationEnabled) {
+    return (
+      <AuthShell title={t.auth.registrationClosed} subtitle={t.auth.registrationClosedDesc} footer={footer}>
+        <Link
+          to="/login"
+          className="flex items-center justify-center w-full h-10 text-sm font-medium rounded-lg bg-accent-600 text-white hover:bg-accent-500 transition-colors"
+        >
+          {t.auth.signIn}
+        </Link>
+      </AuthShell>
+    );
+  }
 
   // Self-host (and the moment before /v1/config answers): the original narrow card.
   if (!cloud) {

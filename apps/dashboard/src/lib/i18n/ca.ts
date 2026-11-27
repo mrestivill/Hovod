@@ -58,6 +58,8 @@ export const ca: Translations = {
     minChars: 'Mín. 8 caràcters',
     noAccount: 'Encara no tens un compte?',
     haveAccount: 'Ja tens un compte?',
+    registrationClosed: 'El registre està tancat',
+    registrationClosedDesc: 'Els comptes nous es creen per invitació. Demana a un administrador de la teva organització que et convidi.',
     orgName: 'Nom de l’organització',
     orgNamePlaceholder: 'Acme S.L.',
     signupCloudSubtitle: 'Crea el teu compte i tria un pla. Et redirigirem al nostre proveïdor de pagaments per acabar.',

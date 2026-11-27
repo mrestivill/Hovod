@@ -58,6 +58,8 @@ export const es: Translations = {
     minChars: 'Mín. 8 caracteres',
     noAccount: '¿No tienes una cuenta?',
     haveAccount: '¿Ya tienes una cuenta?',
+    registrationClosed: 'El registro está cerrado',
+    registrationClosedDesc: 'Las cuentas nuevas se crean por invitación. Pide a un administrador de tu organización que te invite.',
     orgName: 'Nombre de la organización',
     orgNamePlaceholder: 'Acme S.L.',
     signupCloudSubtitle: 'Crea tu cuenta y elige un plan. Te redirigiremos a nuestro proveedor de pagos para finalizar.',

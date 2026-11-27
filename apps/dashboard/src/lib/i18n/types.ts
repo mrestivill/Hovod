@@ -58,6 +58,8 @@ export interface Translations {
     minChars: string;
     noAccount: string;
     haveAccount: string;
+    registrationClosed: string;
+    registrationClosedDesc: string;
     orgName: string;
     orgNamePlaceholder: string;
     signupCloudSubtitle: string;

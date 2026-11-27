@@ -35,6 +35,8 @@ export function useServerConfig() {
     /** `false` until the server says otherwise — self-host is the safe default. */
     cloud: query.data?.cloud === true,
     emailEnabled: query.data?.emailEnabled !== false,
+    /** `true` until the server says otherwise; the API enforces it either way. */
+    registrationEnabled: query.data?.registrationEnabled !== false,
     isLoading: query.isLoading,
     isError: query.isError,
   };

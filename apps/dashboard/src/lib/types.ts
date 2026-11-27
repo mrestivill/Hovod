@@ -157,6 +157,8 @@ export interface ServerConfig {
   plans?: PlanInfo[];
   /** Whether the server can actually send email (Resend configured). */
   emailEnabled?: boolean;
+  /** `false` when REGISTRATION_ENABLED=false: no self-service signup (invitations still work). */
+  registrationEnabled?: boolean;
 }
 
 export interface AiOptions {

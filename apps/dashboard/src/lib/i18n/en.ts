@@ -58,6 +58,8 @@ export const en: Translations = {
     minChars: 'Min. 8 characters',
     noAccount: "Don't have an account?",
     haveAccount: 'Already have an account?',
+    registrationClosed: 'Registration is closed',
+    registrationClosedDesc: 'New accounts are created by invitation. Ask an administrator of your organization to invite you.',
     orgName: 'Organization name',
     orgNamePlaceholder: 'Acme Inc.',
     signupCloudSubtitle: 'Create your account and pick a plan. You will be redirected to our payment provider to finish.',

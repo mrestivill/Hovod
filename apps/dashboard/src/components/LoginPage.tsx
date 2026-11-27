@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { isLoggedIn, setToken } from '../lib/auth.js';
 import { useT } from '../lib/i18n/index.js';
+import { useServerConfig } from '../lib/server-config.js';
 import { AuthError, AuthField, AuthShell, AuthSubmit } from './AuthShell.js';
 
 /** Only allow same-origin, absolute in-app paths from ?from= (no open redirect). */
@@ -22,6 +23,7 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { t } = useT();
+  const { registrationEnabled } = useServerConfig();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,12 +51,14 @@ export function LoginPage() {
       title={t.auth.signIn}
       subtitle={t.auth.enterCredentials}
       footer={
-        <>
-          {t.auth.noAccount}{' '}
-          <Link to="/signup" className="text-accent-400 hover:text-accent-500 transition-colors font-medium">
-            {t.auth.signUp}
-          </Link>
-        </>
+        registrationEnabled ? (
+          <>
+            {t.auth.noAccount}{' '}
+            <Link to="/signup" className="text-accent-400 hover:text-accent-500 transition-colors font-medium">
+              {t.auth.signUp}
+            </Link>
+          </>
+        ) : undefined
       }
     >
       <form onSubmit={handleSubmit} className="space-y-3">

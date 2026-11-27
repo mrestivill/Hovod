@@ -125,6 +125,15 @@ services:
       - uploads:/data/uploads
     ports:
       - "${API_PORT:-3002}:3000"
+    # Same script as the image's HEALTHCHECK (role-aware): for the API it is
+    # GET /health/ready, i.e. the process answers and the database is reachable.
+    # Shorter interval than the image default so `up` reports healthy sooner.
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/hovod-healthcheck"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     stop_grace_period: 30s
     restart: unless-stopped
 
@@ -143,6 +152,13 @@ services:
         condition: service_completed_successfully
     volumes:
       - uploads:/data/uploads
+    # For the worker the script checks that the supervised worker process is up.
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/hovod-healthcheck"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
     stop_grace_period: 60s
     restart: unless-stopped
 
